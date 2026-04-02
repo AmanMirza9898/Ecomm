@@ -1,0 +1,77 @@
+@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Inter:wght@100..900&family=Outfit:wght@100..900&display=swap');
+
+@theme {
+  --color-aurelian-gold: #997c41;
+  --color-aurelian-bg: #fdfcfb;
+  --color-aurelian-text: #1a1a1a;
+  --color-aurelian-light: #f5f5f5;
+  --color-aurelian-mint: #f0fdf4;
+  --color-aurelian-mint-text: #16a34a;
+  --color-accent-green: #22c55e;
+  
+  --font-playfair: "Playfair Display", serif;
+  --font-inter: "Inter", sans-serif;
+  --font-outfit: "Outfit", sans-serif;
+  
+  --animate-border-move: borderMove 3s linear infinite;
+  --animate-price-blink: priceBlink 0.5s ease-out;
+}
+
+@layer base {
+  body {
+    @apply bg-aurelian-bg text-aurelian-text font-inter antialiased;
+  }
+
+  .live-indicator {
+    @apply inline-block w-2 h-2 bg-accent-green rounded-full shadow-[0_0_10px_var(--color-accent-green)] animate-pulse mr-2;
+  }
+
+  .price-update-animate {
+    animation: greenFlash 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+}
+
+@keyframes greenFlash {
+  0% { 
+    background-color: rgba(34, 197, 94, 0.2);
+    color: #16a34a;
+    transform: scale(1.02);
+  }
+  100% { 
+    background-color: transparent;
+    transform: scale(1);
+  }
+}
+
+@layer components {
+  .floating-nav {
+    @apply fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-7xl bg-white/90 backdrop-blur-md border border-white/20 rounded-2xl shadow-xl px-12 h-20 flex items-center justify-between;
+  }
+  
+  .luxury-button {
+    @apply px-10 py-5 bg-linear-to-br from-[#9c7b41] to-[#6d542b] text-white text-[11px] font-black tracking-[0.2em] uppercase transition-all hover:scale-105 active:scale-95 shadow-xl;
+  }
+
+  .luxury-button-outline {
+    @apply px-10 py-5 bg-transparent border border-black/10 text-zinc-500 text-[11px] font-black tracking-[0.2em] uppercase transition-all hover:bg-black/5 active:scale-95;
+  }
+
+  .live-price-badge {
+    @apply px-2 py-1 bg-aurelian-mint text-aurelian-mint-text text-[9px] font-black tracking-widest rounded-sm uppercase;
+  }
+  
+  .product-card {
+    @apply bg-white p-6 shadow-sm border border-black/[0.03] transition-all hover:shadow-xl hover:-translate-y-1;
+  }
+
+  @keyframes borderMove {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  @keyframes priceBlink {
+    0% { background-color: rgba(212, 175, 55, 0.4); }
+    100% { background-color: transparent; }
+  }
+}
