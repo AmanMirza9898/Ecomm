@@ -8,7 +8,11 @@ const axios = require('axios');
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
 
 const app = express();
-app.use(cors());
+// Allowed Origins (Render will need to talk to Vercel)
+app.use(cors({
+  origin: "*", 
+  methods: ["GET", "POST"]
+}));
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -19,10 +23,10 @@ const io = new Server(server, {
 });
 
 // --- CONSTANTS ---
-const UPDATE_INTERVAL_SEC = 60; // Back to 60 seconds as requested
-const GOLD_22K_MULTIPLIER = 0.916; // 24K to 22K
+const UPDATE_INTERVAL_SEC = 60; 
+const GOLD_22K_MULTIPLIER = 0.916; 
 const OUNCE_TO_GRAM = 31.1035;
-const USD_TO_INR = 83.33; // Standard conversion for stability
+const USD_TO_INR = 83.33; 
 
 // --- STATE ---
 let BASE_GOLD_PRICE = 6380; 
@@ -33,18 +37,14 @@ let lastApiFetch = "Never";
 const syncMarketData = async () => {
   try {
     console.log('Syncing with Global Spot Market (XAU/USD, XAG/USD)...');
-    
-    // Using USD endpoints because they are more universally standard for spot prices
     const goldRes = await axios.get('https://api.gold-api.com/price/XAU/USD');
     const silverRes = await axios.get('https://api.gold-api.com/price/XAG/USD');
 
     if (goldRes.data && silverRes.data) {
-      // 1. Gold Calculation (USD -> INR -> PER GRAM -> 22K)
       const goldUSDPerOunce = goldRes.data.price;
       const goldINRPerGram = (goldUSDPerOunce * USD_TO_INR) / OUNCE_TO_GRAM;
       BASE_GOLD_PRICE = goldINRPerGram * GOLD_22K_MULTIPLIER;
       
-      // 2. Silver Calculation (USD -> INR -> PER GRAM)
       const silverUSDPerOunce = silverRes.data.price;
       BASE_SILVER_PRICE = (silverUSDPerOunce * USD_TO_INR) / OUNCE_TO_GRAM;
       
@@ -56,7 +56,7 @@ const syncMarketData = async () => {
         silver: BASE_SILVER_PRICE,
         timestamp: lastApiFetch,
         isLive: true,
-        source: 'Global Spot (Market-Sync)'
+        source: 'Real-time Market'
       });
     }
   } catch (error) {
@@ -64,9 +64,8 @@ const syncMarketData = async () => {
   }
 };
 
-// Initial Sync
+// Start
 syncMarketData();
-// Periodic Sync (60s)
 setInterval(syncMarketData, UPDATE_INTERVAL_SEC * 1000);
 
 // --- SOCKET LOGIC ---
@@ -81,7 +80,8 @@ io.on('connection', (socket) => {
   });
 });
 
-const PORT = 3001;
+// Use process.env.PORT for Render
+const PORT = process.env.PORT || 3001;
 server.listen(PORT, () => {
-  console.log(`100% RAW Gold-API Backend Server running (60s Heartbeat) on port ${PORT}`);
+  console.log(`100% RAW Gold-API Backend Server running on port ${PORT}`);
 });

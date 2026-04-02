@@ -6,7 +6,7 @@ import { ShoppingCart, User, ArrowRight, Heart } from 'lucide-react';
 // --- CONFIG ---
 const MAKING_CHARGES_PCT = 12; // 1.12 multiplier
 const GST_PCT = 3;             // 1.03 multiplier
-const SOCKET_URL = 'http://localhost:3001';
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || 'http://localhost:3001';
 
 // --- PRODUCTS DATA (As per specified instructions) ---
 const INITIAL_PRODUCTS = [
